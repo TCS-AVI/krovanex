@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Krovanex</title>
+<style>
+:root{--bg:#f6f7f5;--fg:#16201e;--mut:#5d6b68;--card:#fff;--bd:#dfe5e2;--ac:#0f766e;--acf:#fff;--bad:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1514;--fg:#e8f0ee;--mut:#93a5a1;--card:#162120;--bd:#26362f;--ac:#2dd4bf;--acf:#05201c;--bad:#f97066}}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:460px;margin:0 auto;padding:20px 18px 100px}h1{font-size:26px;margin:8px 0 2px}p{color:var(--mut);margin:6px 0 14px}h2{font-size:18px;margin:6px 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:12px 0;text-align:center}
+.card.l{text-align:left}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px 16px;width:100%;margin:6px 0;background:var(--ac);color:var(--acf);cursor:pointer}
+button.alt{background:transparent;color:var(--fg);border:1px solid var(--bd)}button.end{background:var(--bad);color:#fff}
+button.sm{width:auto;margin:0;padding:8px 12px;font-size:14px}
+input[type=text],input[type=tel],input[type=password]{width:100%;font:16px system-ui;padding:10px;margin:4px 0;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg)}
+input.big{font:600 28px ui-monospace,Menlo,monospace;text-align:center;letter-spacing:.12em;padding:12px}
+.num{font:700 32px ui-monospace,Menlo,monospace;letter-spacing:.08em;margin:4px 0}
+.lbl{font-size:13px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:.04em}
+.hide{display:none}.pill{display:inline-block;padding:4px 12px;border-radius:99px;border:1px solid var(--bd);font-size:13px;color:var(--mut)}
+#tm{font-size:40px;font-variant-numeric:tabular-nums;margin:6px 0}#st,#rn{font-size:22px;font-weight:700}
+#tip{min-height:22px;font-size:14px;color:var(--mut);text-align:center;margin:8px 0}#note,#rMsg{color:var(--bad);min-height:20px;font-size:14px}
+.item{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.m{flex:1;min-width:140px}.m small{display:block;color:var(--mut)}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}.tg small{display:block;color:var(--mut)}.tg input{width:22px;height:22px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:transparent;color:var(--mut);border-radius:0;margin:0;padding:14px 4px;font-size:13px}nav button.on{color:var(--ac)}
+</style></head><body><main>
+<h1>Krovanex</h1><p id="net">Starting…</p>
+
+<section id="home">
+ <div class="card"><div class="lbl">Your number</div><div class="num" id="me">········</div>
+  <button class="alt" id="bShare">Share my number</button></div>
+ <div class="card"><div class="lbl">Call a number</div>
+  <input class="big" id="to" type="tel" inputmode="numeric" maxlength="9" placeholder="0000 0000" autocomplete="off">
+  <button id="bCall">Call</button><div id="note"></div></div>
+ <button class="alt hide" id="bInst">Install app</button><p id="ios" class="hide" style="font-size:13px">To install on iPhone: tap Share, then Add to Home Screen.</p><p style="font-size:13px">Keep the app open to receive calls.</p>
+</section>
+
+<section id="hist" class="hide"><h2>Recent calls</h2><div class="card l" id="hl"></div></section>
+
+<section id="cons" class="hide"><h2>Contacts</h2>
+ <div class="card l"><input type="text" id="cN" maxlength="30" placeholder="Name"><input type="tel" id="cP" inputmode="numeric" maxlength="9" placeholder="8-digit number">
+  <button id="bSave">Save contact</button><div id="cMsg" style="color:var(--bad);font-size:14px"></div></div>
+ <div class="card l" id="cl"></div></section>
+
+<section id="sett" class="hide"><h2>Privacy</h2>
+ <div class="card l">
+  <label class="tg"><span>Do not disturb<small>Reject every incoming call</small></span><input type="checkbox" id="sDnd"></label>
+  <label class="tg"><span>Contacts only<small>Only saved contacts can ring you</small></span><input type="checkbox" id="sOnly"></label>
+  <button class="alt" id="bNew">Get a new number</button>
+  <p style="font-size:13px;margin:4px 0">Numbers are not verified. Share yours only with people you trust.</p><p style="font-size:13px;margin:4px 0">Krovanex uses your microphone only during a call. Nothing is recorded, and contacts and history stay on this phone.</p></div>
+ <h2>Blocked</h2><div class="card l" id="bl"></div>
+ <h2>Relay server (optional)</h2>
+ <div class="card l"><p style="font-size:13px;margin-top:0">Helps calls connect on strict networks. Paste a TURN server from any provider's free plan.</p>
+  <input type="text" id="rU" placeholder="turn:host:3478 or turns:host:443"><input type="text" id="rN" placeholder="Username"><input type="password" id="rC" placeholder="Password">
+  <button id="bRel">Save relay</button><div id="rMsg"></div></div>
+</section>
+
+<section id="ring" class="hide"><div class="card"><div class="lbl">Incoming call</div><div id="rn">…</div><div id="rs" style="color:var(--mut)"></div></div>
+ <button id="bAcc">Answer</button><button id="bDec" class="end">Decline</button></section>
+
+<section id="call" class="hide"><div class="card"><div id="st">Calling…</div><div id="tm">00:00</div><span class="pill" id="q">connecting…</span></div>
+ <div id="tip"></div><button id="bClr" class="alt">Clarity bot: On</button><button id="bOut" class="alt">Audio output</button><button id="bMute" class="alt">Mute</button><button id="bEnd" class="end">End call</button></section>
+
+<audio id="a" autoplay playsinline></audio>
+</main>
+<nav id="tabs"><button data-t="home" class="on">Call</button><button data-t="hist">Recent</button><button data-t="cons">Contacts</button><button data-t="sett">Settings</button></nav>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const tune=s=>s.replace(/(a=fmtp:\d+ [^\r\n]*useinbandfec=1)/g,'$1;maxaveragebitrate=48000;stereo=0;usedtx=0');
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const J=(k,d)=>{try{const v=JSON.parse(ls.get(k));return v==null?d:v}catch(e){return d}};
+let con=J('fc_con',{}),hist=J('fc_hist',[]),blk=J('fc_blk',[]),S=Object.assign({dnd:false,only:false,turn:{u:'',n:'',c:''}},J('fc_set',{}));
+const sv=()=>{ls.set('fc_con',JSON.stringify(con));ls.set('fc_hist',JSON.stringify(hist));ls.set('fc_blk',JSON.stringify(blk));ls.set('fc_set',JSON.stringify(S))};
+let peer,stream,call,t0,tick,stats,wl,actx,ringT,dialT,mine,cur,idTry=0,outI=-1;
+const fmt=n=>String(n).replace(/(\d{4})(\d{4})/,'$1 $2');
+const nm=n=>con[n]||fmt(n);
+const mm=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function newId(){const a=new Uint32Array(1);crypto.getRandomValues(a);mine=String(10000000+a[0]%90000000);ls.set('fc_id',mine);return mine}
+function ice(){const l=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}];if(S.turn&&S.turn.u)l.push({urls:S.turn.u.split(',').map(x=>x.trim()),username:S.turn.n,credential:S.turn.c});return l}
+
+const TABS=['home','hist','cons','sett'];
+function show(id){
+  ['home','hist','cons','sett','ring','call'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+  $('tabs').classList.toggle('hide',id==='ring'||id==='call');
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+  if(id==='hist')rH();if(id==='cons')rC();if(id==='sett')rS();
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+
+function row(t,s,bs){
+  const d=document.createElement('div');d.className='item';
+  const m=document.createElement('div');m.className='m';
+  const a=document.createElement('b');a.textContent=t;const b=document.createElement('small');b.textContent=s;m.append(a,b);d.append(m);
+  bs.forEach(([l,f,c])=>{const x=document.createElement('button');x.textContent=l;x.className='sm '+(c||'');x.onclick=f;d.append(x)});
+  return d;
+}
+function empty(el,t){el.innerHTML='';const p=document.createElement('p');p.textContent=t;p.style.margin='4px 0';el.append(p)}
+function addH(n,k,d,t){hist.unshift({n,k,d:d||0,t:t||Date.now()});hist=hist.slice(0,40);sv()}
+function blockN(n){if(!blk.includes(n))blk.push(n);sv();rH();rS()}
+function unblockN(n){blk=blk.filter(x=>x!==n);sv();rH();rS()}
+const LBL={out:'Outgoing',in:'Incoming',miss:'Missed',dec:'Declined',blocked:'Blocked',noans:'No answer'};
+function rH(){
+  const el=$('hl');if(!hist.length)return empty(el,'No calls yet.');el.innerHTML='';
+  hist.forEach(h=>{
+    const bs=[['Call',()=>dial(h.n)]];
+    if(!con[h.n])bs.push(['Save',()=>{show('cons');$('cP').value=fmt(h.n);$('cN').focus()},'alt']);
+    bs.push(blk.includes(h.n)?['Unblock',()=>unblockN(h.n),'alt']:['Block',()=>blockN(h.n),'alt']);
+    el.append(row(nm(h.n),LBL[h.k]+' · '+new Date(h.t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+(h.d?' · '+mm(h.d):''),bs));
+  });
+  const b=document.createElement('button');b.className='alt';b.textContent='Clear history';b.onclick=()=>{hist=[];sv();rH()};el.append(b);
+}
+function rC(){
+  const el=$('cl'),k=Object.keys(con).sort((a,b)=>con[a].localeCompare(con[b]));
+  if(!k.length)return empty(el,'No contacts yet.');el.innerHTML='';
+  k.forEach(n=>el.append(row(con[n],fmt(n)+(blk.includes(n)?' · blocked':''),[['Call',()=>dial(n)],['Delete',()=>{delete con[n];sv();rC()},'alt']])));
+}
+$('bSave').onclick=()=>{
+  const n=$('cP').value.replace(/\D/g,''),name=$('cN').value.trim();
+  if(!name||n.length!==8){$('cMsg').textContent='Enter a name and an 8-digit number.';return}
+  $('cMsg').textContent='';con[n]=name.slice(0,30);sv();$('cN').value='';$('cP').value='';rC();
+};
+function rS(){
+  $('sDnd').checked=!!S.dnd;$('sOnly').checked=!!S.only;
+  $('rU').value=S.turn.u||'';$('rN').value=S.turn.n||'';$('rC').value=S.turn.c||'';
+  const el=$('bl');if(!blk.length)return empty(el,'Nobody is blocked.');el.innerHTML='';
+  blk.forEach(n=>el.append(row(nm(n),con[n]?fmt(n):'',[['Unblock',()=>unblockN(n),'alt']])));
+}
+$('sDnd').onchange=()=>{S.dnd=$('sDnd').checked;sv()};
+$('sOnly').onchange=()=>{S.only=$('sOnly').checked;sv()};
+$('bNew').onclick=()=>{if(!confirm('Get a new number? Your old number will stop working.'))return;try{peer.destroy()}catch(e){}newId();idTry=0;init()};
+$('bRel').onclick=()=>{
+  const u=$('rU').value.trim();
+  if(u&&!u.split(',').every(x=>/^turns?:/i.test(x.trim()))){$('rMsg').textContent='The address must start with turn: or turns:';return}
+  $('rMsg').textContent='';S.turn={u,n:$('rN').value.trim(),c:$('rC').value};sv();
+  $('net').textContent='Applying relay…';try{peer.destroy()}catch(e){}idTry=0;init();
+  $('rMsg').style.color='var(--ac)';$('rMsg').textContent=u?'Relay saved.':'Relay removed.';setTimeout(()=>{$('rMsg').textContent='';$('rMsg').style.color=''},2500);
+};
+
+function init(){
+  const i=ls.get('fc_id');mine=(i&&/^\d{8}$/.test(i))?i:newId();
+  peer=new Peer('fc'+mine,{debug:0,config:{iceServers:ice(),iceCandidatePoolSize:4}});
+  peer.on('open',()=>{idTry=0;$('me').textContent=fmt(mine);$('net').textContent='Online and ready for calls'});
+  peer.on('disconnected',()=>{$('net').textContent='Reconnecting…';setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){try{peer.destroy()}catch(x){}if(++idTry>3)newId();setTimeout(init,2500)}
+    else if(e.type==='peer-unavailable')endUI('That number is not online right now.');
+    else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){$('net').textContent='Offline. Retrying…';setTimeout(()=>{try{peer.reconnect()}catch(x){}},3000)}
+  });
+  peer.on('call',c=>{
+    const n=c.peer.slice(2);
+    if(call){addH(n,'miss');c.close();return}
+    if(S.dnd||blk.includes(n)||(S.only&&!con[n])){addH(n,'blocked');c.close();return}
+    call=c;cur={n,k:'in',t:Date.now()};$('rn').textContent=nm(n);$('rs').textContent=con[n]?fmt(n):'';show('ring');startRing();
+    c.on('close',()=>{if(!$('ring').classList.contains('hide'))endUI('Missed call')});
+  });
+}
+function startRing(){
+  try{const c=ctx();const beep=()=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=440;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.6)};beep();ringT=setInterval(()=>{beep();navigator.vibrate&&navigator.vibrate([400,200,400])},2500)}catch(e){}
+}
+function stopRing(){clearInterval(ringT);ringT=null}
+async function mic(){raw0=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});stream=buildChain(raw0)}
+function wire(c){
+  c.on('stream',s=>{$('a').srcObject=s;$('a').play().catch(()=>{});clearTimeout(dialT);if(!t0)begin()});
+  c.on('close',()=>endUI());c.on('error',()=>endUI('Call failed'));
+  const w=()=>{const p=c.peerConnection;if(!p)return setTimeout(w,300);p.oniceconnectionstatechange=()=>{const s=p.iceConnectionState;if(s==='disconnected')$('st').textContent='Reconnecting…';else if(s==='connected'||s==='completed')$('st').textContent='Connected';else if(s==='failed')endUI('Connection lost')}};w();
+}
+function begin(){
+  t0=Date.now();$('st').textContent='Connected';lvlIdx=0;pl=pr=0;applyBr();initOut();
+  tick=setInterval(()=>{$('tm').textContent=mm(Math.floor((Date.now()-t0)/1000))},500);
+  stats=setInterval(lineBot,2000);
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>wl=l).catch(()=>{})}catch(e){}
+}
+async function dial(v){
+  ctx();show('home');const n=String(v).replace(/\D/g,'');$('note').textContent='';
+  if(n.length!==8){$('note').textContent='Enter an 8-digit number.';return}
+  if(n===mine){$('note').textContent='That is your own number.';return}
+  if(blk.includes(n)){$('note').textContent='That number is blocked. Unblock it in Settings.';return}
+  try{await mic()}catch(e){$('note').textContent='Microphone blocked. Allow mic access.';return}
+  call=peer.call('fc'+n,stream,{sdpTransform:tune});if(!call){endUI('Could not start the call.');return}
+  cur={n,k:'out',t:Date.now()};$('st').textContent='Calling '+nm(n)+'…';$('q').textContent='ringing…';show('call');wire(call);
+  dialT=setTimeout(()=>endUI('No answer'),45000);
+}
+$('bCall').onclick=()=>dial($('to').value);
+$('bAcc').onclick=async()=>{
+  ctx();stopRing();
+  try{await mic()}catch(e){endUI('Microphone blocked. Allow mic access.');return}
+  $('st').textContent='Connecting…';$('q').textContent='connecting…';show('call');call.answer(stream,{sdpTransform:tune});wire(call);
+};
+$('bDec').onclick=()=>{if(cur)cur.k='dec';try{call.close()}catch(e){}endUI()};
+$('bEnd').onclick=()=>{try{call&&call.close()}catch(e){}endUI()};
+$('bMute').onclick=()=>{const t=stream&&stream.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$('bMute').textContent=t.enabled?'Mute':'Unmute'};
+function finishLog(){
+  if(!cur)return;const d=t0?Math.round((Date.now()-t0)/1000):0;let k=cur.k;
+  if(k==='in'&&!t0)k='miss';if(k==='out'&&!t0)k='noans';
+  addH(cur.n,k,d,cur.t);cur=null;
+}
+function endUI(msg){
+  finishLog();stopRing();clearTimeout(dialT);clearInterval(tick);clearInterval(stats);t0=null;
+  try{wl&&wl.release()}catch(e){}try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  stream=null;call=null;stopBots();lvlIdx=0;pl=pr=0;try{raw0&&raw0.getTracks().forEach(t=>t.stop())}catch(e){}raw0=null;
+  $('tip').textContent='';clarity=true;$('bClr').textContent='Clarity bot: On';$('bMute').textContent='Mute';$('tm').textContent='00:00';
+  show('home');$('note').textContent=msg||'';
+}
+$('bShare').onclick=async()=>{const t='Call me free on Krovanex. My number: '+fmt(mine)+' '+location.href;try{if(navigator.share){await navigator.share({text:t});return}}catch(e){}try{await navigator.clipboard.writeText(t)}catch(e){}};
+
+// Audio output: choose speaker, earpiece or Bluetooth where the browser allows it
+async function outs(){if(!$('a').setSinkId)return[];try{return(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='audiooutput')}catch(e){return[]}}
+async function initOut(){const d=await outs();$('bOut').dataset.ok=d.length>1?'1':'';$('bOut').textContent=d.length>1?'Audio output: switch':'Audio output: follows your phone'}
+$('bOut').onclick=async()=>{
+  if(!$('bOut').dataset.ok){$('tip').textContent='Use your phone controls to pick speaker or Bluetooth.';return}
+  const d=await outs();if(d.length<2)return;outI=(outI+1)%d.length;
+  try{await $('a').setSinkId(d[outI].deviceId);$('bOut').textContent='Output: '+(d[outI].label||'Device '+(outI+1))}catch(e){$('tip').textContent='Could not switch the output.'}
+};
+
+let raw0,gate,pres,an,botT,floor=.01,lvl=0,clarity=true,lvlIdx=0,bad=0,good=0,pl=0,pr=0;
+const BR=[48000,32000,20000],JB=[80,160,260];
+function ctx(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}
+function buildChain(raw){
+  const c=ctx(),src=c.createMediaStreamSource(raw);
+  const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7500;
+  pres=c.createBiquadFilter();pres.type='peaking';pres.frequency.value=3000;pres.Q.value=.9;pres.gain.value=3;
+  an=c.createAnalyser();an.fftSize=1024;gate=c.createGain();
+  const cp=c.createDynamicsCompressor();cp.threshold.value=-26;cp.knee.value=20;cp.ratio.value=3;cp.attack.value=.005;cp.release.value=.15;
+  const mk=c.createGain();mk.gain.value=1.2;const dst=c.createMediaStreamDestination();
+  src.connect(hp);hp.connect(lp);lp.connect(pres);pres.connect(an);pres.connect(gate);gate.connect(cp);cp.connect(mk);mk.connect(dst);
+  startBots();return dst.stream;
+}
+function startBots(){
+  const buf=new Float32Array(an.fftSize);let n=0,pk=0;floor=.01;lvl=0;
+  botT=setInterval(()=>{
+    if(!an)return;
+    if(document.hidden||!clarity){gate.gain.setTargetAtTime(1,actx.currentTime,.02);return}
+    an.getFloatTimeDomainData(buf);let s=0,m=0;
+    for(let i=0;i<buf.length;i++){const v=buf[i];s+=v*v;if(Math.abs(v)>m)m=Math.abs(v)}
+    lvl=lvl*.6+Math.sqrt(s/buf.length)*.4;pk=Math.max(pk,m);
+    floor=Math.max(1e-4,Math.min(lvl,floor*1.0005+.00002));
+    const open=lvl>floor*2.2+.004;
+    gate.gain.setTargetAtTime(open?1:.35,actx.currentTime,open?.01:.12);
+    if(++n%120===0){
+      let t='';
+      if(floor>.03)t='Noisy place. Moving somewhere quieter will help.';
+      else if(pk>.95)t='Too loud. Speak softer or hold the phone further away.';
+      else if(pk>floor*3&&pk<.05)t='Speak a little closer to the mic.';
+      $('tip').textContent=t;pk=0;
+    }
+  },25);
+}
+function stopBots(){clearInterval(botT);botT=null;an=null;gate=null;pres=null}
+$('bClr').onclick=()=>{clarity=!clarity;$('bClr').textContent='Clarity bot: '+(clarity?'On':'Off');if(pres)pres.gain.value=clarity?3:0};
+async function lineBot(){
+  try{
+    const r=await call.peerConnection.getStats();let rtt=null,l=0,n=0,fl=0;
+    r.forEach(x=>{
+      if(x.type==='candidate-pair'&&x.nominated&&x.currentRoundTripTime!=null)rtt=x.currentRoundTripTime*1000;
+      if(x.type==='inbound-rtp'&&x.kind==='audio'){l=x.packetsLost||0;n=x.packetsReceived||0}
+      if(x.type==='remote-inbound-rtp'&&x.kind==='audio'&&x.fractionLost!=null)fl=x.fractionLost;
+    });
+    const dl=l-pl,dn=n-pr;pl=l;pr=n;const loss=(dn+dl)>0?dl/(dn+dl):0;
+    const poor=loss>.05||fl>.05||(rtt!=null&&rtt>500),fine=loss<.02&&fl<.02&&(rtt==null||rtt<250);
+    if(poor){bad++;good=0}else if(fine){good++;bad=0}else{bad=0;good=0}
+    if(bad>=2&&lvlIdx<2){lvlIdx++;applyBr();bad=0}
+    if(good>=6&&lvlIdx>0){lvlIdx--;applyBr();good=0}
+    $('q').textContent=(poor?'Weak line':fine?'Good line':'Fair line')+(rtt!=null?' · '+Math.round(rtt)+' ms':'')+(lvlIdx?' · saver '+lvlIdx:'');
+  }catch(e){}
+}
+function applyBr(){
+  try{
+    const p=call.peerConnection;
+    p.getSenders().forEach(s=>{if(s.track&&s.track.kind==='audio'){const pa=s.getParameters();if(!pa.encodings||!pa.encodings.length)pa.encodings=[{}];pa.encodings[0].maxBitrate=BR[lvlIdx];s.setParameters(pa).catch(()=>{})}});
+    p.getReceivers().forEach(rc=>{try{rc.jitterBufferTarget=JB[lvlIdx]}catch(e){}});
+  }catch(e){}
+}
+let dip;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('bInst').classList.remove('hide')});
+$('bInst').onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(e){}dip=null;$('bInst').classList.add('hide')};
+window.addEventListener('appinstalled',()=>$('bInst').classList.add('hide'));
+if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone)$('ios').classList.remove('hide');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+init();
+</script></body></html>
