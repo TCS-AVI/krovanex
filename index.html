@@ -399,8 +399,23 @@ $('bInst').onclick=async()=>{
   if(/iphone|ipad/i.test(ua))t='1. Tap the Share button in Safari (square with an arrow).\n2. Scroll down and tap "Add to Home Screen".\n3. Tap Add.';
   else if(/android/i.test(ua))t='1. Open this page in Chrome, not inside WhatsApp or another app.\n2. Tap the ⋮ menu at the top right.\n3. Tap "Install app" or "Add to Home screen".';
   else t='In Chrome or Edge, click the install icon at the right end of the address bar, or open the ⋮ menu and choose Install.';
-  $('instHelp').textContent=t;$('instHelp').classList.remove('hide');
+  $('instHelp').textContent=t;$('instHelp').classList.remove('hide');runDiag();
 };
+async function runDiag(){
+  const L=[],ok=(b,t)=>L.push((b?'✓ ':'✗ ')+t);
+  ok(location.protocol==='https:','Secure (https) page');
+  let reg=null;try{reg=await navigator.serviceWorker.getRegistration()}catch(e){}
+  ok(!!reg,'Offline engine registered');ok(!!(navigator.serviceWorker&&navigator.serviceWorker.controller),'Offline engine active (reload once if this fails)');
+  try{
+    const link=document.querySelector('link[rel=manifest]'),r=await fetch(link.href,{cache:'no-store'});
+    ok(r.ok,'Manifest file found');const m=await r.json();
+    ok(!!m.name&&m.display==='standalone','Manifest name and standalone mode');
+    const sz=(m.icons||[]).map(i=>i.sizes);ok(sz.includes('192x192')&&sz.includes('512x512'),'192 and 512 icons listed');
+    for(const i of (m.icons||[]).filter(i=>i.type==='image/png')){const x=await fetch(new URL(i.src,link.href),{cache:'no-store'});ok(x.ok,'Icon '+i.sizes+' loads')}
+  }catch(e){ok(false,'Manifest could not be read')}
+  ok(!!dip,'Chrome has offered install');
+  $('instHelp').textContent+='\n\nCheck:\n'+L.join('\n');
+}
 // Keep the code connected: release it when the page closes, reconnect when the app comes back
 window.addEventListener('pagehide',()=>{if(!call){try{peer&&peer.destroy()}catch(e){}}});
 window.addEventListener('pageshow',e=>{if(e.persisted&&mine&&(!peer||peer.destroyed))init()});
