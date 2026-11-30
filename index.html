@@ -23,7 +23,7 @@ input.big{font:600 28px ui-monospace,Menlo,monospace;text-align:center;letter-sp
 .lbl{font-size:13px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:.04em}
 .hide{display:none}.pill{display:inline-block;padding:4px 12px;border-radius:99px;border:1px solid var(--bd);font-size:13px;color:var(--mut)}
 #tm{font-size:40px;font-variant-numeric:tabular-nums;margin:6px 0}#st,#rn{font-size:22px;font-weight:700}
-#diag{color:var(--bad);font-size:14px;text-align:center}#tip{min-height:22px;font-size:14px;color:var(--mut);text-align:center;margin:8px 0}#note,#rMsg{color:var(--bad);min-height:20px;font-size:14px}
+select{width:100%;font:16px system-ui;padding:10px;margin:4px 0 10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg)}.fl{font-size:13px;color:var(--mut)}.lvlb{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin:8px 0}#lvl{height:100%;width:0;background:var(--ac)}#diag{color:var(--bad);font-size:14px;text-align:center}#tip{min-height:22px;font-size:14px;color:var(--mut);text-align:center;margin:8px 0}#note,#rMsg{color:var(--bad);min-height:20px;font-size:14px}
 .item{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)}
 .m{flex:1;min-width:140px}.m small{display:block;color:var(--mut)}
 .tg{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}.tg small{display:block;color:var(--mut)}.tg input{width:22px;height:22px}
@@ -56,6 +56,17 @@ nav button{flex:1;background:transparent;color:var(--mut);border-radius:0;margin
  <div class="card l"><div class="num" style="font-size:24px" id="sCode"></div><p style="font-size:13px;margin:4px 0" id="sRes"></p>
   <button class="alt" id="bKey">Show recovery key</button><div id="sKey" class="hide" style="word-break:break-all;font:14px ui-monospace,Menlo,monospace;margin:6px 0"></div>
   <button class="alt" id="bNew">Change my code</button></div>
+ <h2>Audio</h2>
+ <div class="card l">
+  <label class="fl">Voice quality</label>
+  <select id="sQ"><option value="crisp">Crisp (best, 64 kbps)</option><option value="std">Standard (48 kbps)</option><option value="saver">Data saver (24 kbps)</option></select>
+  <label class="fl">Microphone</label>
+  <select id="sMic"><option value="">Automatic</option></select>
+  <label class="tg"><span>Headphones mode<small>Turns off the echo guard. Use with wired or Bluetooth headphones.</small></span><input type="checkbox" id="sHp"></label>
+  <div class="lvlb"><div id="lvl"></div></div>
+  <button class="alt" id="bTone">Play test sound</button><button class="alt" id="bRec">Record 4 seconds and play back</button>
+  <div id="scMsg" style="font-size:14px;color:var(--mut)"></div>
+ </div>
  <h2>Privacy</h2>
  <div class="card l">
   <label class="tg"><span>Do not disturb<small>Reject every incoming call</small></span><input type="checkbox" id="sDnd"></label>
@@ -88,7 +99,7 @@ nav button{flex:1;background:transparent;color:var(--mut);border-radius:0;margin
  <button id="bAcc">Answer</button><button id="bDec" class="end">Decline</button></section>
 
 <section id="call" class="hide"><div class="card"><div id="st">Calling…</div><div id="tm">00:00</div><span class="pill" id="q">connecting…</span></div>
- <div id="tip"></div><div id="diag"></div><button id="bSnd" class="hide">Tap to turn sound on</button><button id="bLoud" class="alt">Loud speaker: Off</button><button id="bClr" class="alt">Clarity bot: On</button><button id="bOut" class="alt">Audio output</button><button id="bMute" class="alt">Mute</button><button id="bEnd" class="end">End call</button></section>
+ <div id="tip"></div><div id="diag"></div><div id="hpn" style="font-size:13px;color:var(--mut);text-align:center"></div><button id="bSnd" class="hide">Tap to turn sound on</button><button id="bLoud" class="alt">Loud speaker: Off</button><button id="bClr" class="alt">Clarity bot: On</button><button id="bOut" class="alt">Audio output</button><button id="bMute" class="alt">Mute</button><button id="bEnd" class="end">End call</button></section>
 
 <audio id="a" autoplay playsinline></audio>
 </main>
@@ -113,16 +124,16 @@ async function verify(code,key){
   try{const r=await fetch(DOC(code)+'?updateMask.fieldPaths=k&updateMask.fieldPaths=t&currentDocument.exists=true&key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json'},body:body(key)});
     if(r.ok)return'ok';if(r.status===403||r.status===404||r.status===400)return'wrong';return'err'}catch(e){return'net'}
 }
-const tune=s=>s.replace(/(a=fmtp:\d+ [^\r\n]*useinbandfec=1)/g,'$1;maxaveragebitrate=48000;stereo=0;usedtx=0');
+const tune=s=>s.replace(/(a=fmtp:\d+ [^\r\n]*useinbandfec=1)/g,'$1;maxaveragebitrate='+PROF[S.q||'crisp'].sdp+';maxplaybackrate=48000;sprop-maxcapturerate=48000;stereo=0;sprop-stereo=0;usedtx=0;cbr=0');
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const J=(k,d)=>{try{const v=JSON.parse(ls.get(k));return v==null?d:v}catch(e){return d}};
-let con=J('fc_con',{}),hist=J('fc_hist',[]),blk=J('fc_blk',[]),S=Object.assign({dnd:false,only:false,turn:{u:'',n:'',c:''}},J('fc_set',{}));
+let con=J('fc_con',{}),hist=J('fc_hist',[]),blk=J('fc_blk',[]),S=Object.assign({dnd:false,only:false,q:'crisp',mic:'',hp:false,turn:{u:'',n:'',c:''}},J('fc_set',{}));
 const sv=()=>{ls.set('fc_con',JSON.stringify(con));ls.set('fc_hist',JSON.stringify(hist));ls.set('fc_blk',JSON.stringify(blk));ls.set('fc_set',JSON.stringify(S))};
 let peer,stream,call,t0,tick,stats,wl,actx,ringT,dialT,mine,cur,idTry=0,outI=-1;
 const fmt=n=>String(n);
 const nm=n=>con[n]||fmt(n);
 const mm=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-let lastN=null,afterN=null,initT,loud=false,lsrc,lgain,lcomp,dip,connT,discT,rb=0,zero=0;
+let hp=false,lastN=null,afterN=null,initT,loud=false,lsrc,lgain,lcomp,dip,connT,discT,rb=0,zero=0;
 function ice(){const l=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
   if(S.turn&&S.turn.u)l.push({urls:S.turn.u.split(',').map(x=>x.trim()),username:S.turn.n,credential:S.turn.c});
   l.push({urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443'],username:'openrelayproject',credential:'openrelayproject'});return l}
@@ -168,6 +179,7 @@ $('bSave').onclick=()=>{
   $('cMsg').textContent='';con[n]=name.slice(0,30);sv();$('cN').value='';$('cP').value='';rC();
 };
 function rS(){
+  $('sQ').value=S.q||'crisp';$('sHp').checked=!!S.hp;fillMic();
   $('sCode').textContent=mine||'';$('sRes').textContent=fb()?'Reserved. No one else can take this code.':'Reservation is off. Set up Firebase to lock your code (see FIREBASE-SETUP.txt).';$('sKey').textContent=ls.get('fc_key')||'';$('sKey').classList.add('hide');$('bKey').textContent='Show recovery key';
   $('sDnd').checked=!!S.dnd;$('sOnly').checked=!!S.only;
   $('rU').value=S.turn.u||'';$('rN').value=S.turn.n||'';$('rC').value=S.turn.c||'';
@@ -235,7 +247,7 @@ function startRing(){
 }
 function stopRing(){clearInterval(ringT);ringT=null}
 async function mic(){
-  raw0=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+  raw0=await navigator.mediaDevices.getUserMedia({audio:audioC()});const lab=(raw0.getAudioTracks()[0]||{}).label||'';hp=!!S.hp||/headphone|earphone|earbud|buds|airpod|bluetooth|wired|usb/i.test(lab);$('hpn').textContent=hp?'Headphones mode: echo guard is off':'';
   const c=ctx();try{await Promise.race([c.resume(),new Promise(r=>setTimeout(r,1000))])}catch(e){}
   stream=c.state==='running'?buildChain(raw0):raw0;
 }
@@ -290,7 +302,7 @@ function finishLog(){
   addH(cur.n,k,d,cur.t);cur=null;
 }
 function endUI(msg){
-  if(loud)setLoud(false);clearTimeout(connT);clearTimeout(discT);rb=0;zero=0;$('bSnd').classList.add('hide');$('diag').textContent='';finishLog();stopRing();clearTimeout(dialT);clearInterval(tick);clearInterval(stats);t0=null;
+  if(loud)setLoud(false);clearTimeout(connT);clearTimeout(discT);rb=0;zero=0;$('bSnd').classList.add('hide');$('diag').textContent='';hp=false;$('hpn').textContent='';finishLog();stopRing();clearTimeout(dialT);clearInterval(tick);clearInterval(stats);t0=null;
   try{wl&&wl.release()}catch(e){}try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}
   stream=null;call=null;stopBots();lvlIdx=0;pl=pr=0;try{raw0&&raw0.getTracks().forEach(t=>t.stop())}catch(e){}raw0=null;
   $('tip').textContent='';clarity=true;$('bClr').textContent='Clarity bot: On';$('bMute').textContent='Mute';$('tm').textContent='00:00';
@@ -311,17 +323,18 @@ $('bOut').onclick=async()=>{
 };
 
 let raw0,gate,pres,an,botT,floor=.01,lvl=0,clarity=true,lvlIdx=0,bad=0,good=0,pl=0,pr=0,ran=null,rlvl=0,holdUntil=0;
-const BR=[48000,32000,20000],JB=[80,160,260];
+const PROF={crisp:{br:[64000,40000,24000],sdp:64000},std:{br:[48000,32000,20000],sdp:48000},saver:{br:[24000,16000,12000],sdp:24000}},JB=[80,160,260];
+const BRs=()=>PROF[S.q||'crisp'].br;
 function ctx(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}
 function buildChain(raw){
   const c=ctx(),src=c.createMediaStreamSource(raw);
   const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;
-  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7500;
-  pres=c.createBiquadFilter();pres.type='peaking';pres.frequency.value=3000;pres.Q.value=.9;pres.gain.value=3;
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=14000;
+  pres=c.createBiquadFilter();pres.type='peaking';pres.frequency.value=3000;pres.Q.value=.9;pres.gain.value=3;const air=c.createBiquadFilter();air.type='highshelf';air.frequency.value=8000;air.gain.value=1.5;
   an=c.createAnalyser();an.fftSize=1024;gate=c.createGain();
   const cp=c.createDynamicsCompressor();cp.threshold.value=-20;cp.knee.value=20;cp.ratio.value=2;cp.attack.value=.005;cp.release.value=.15;
   const mk=c.createGain();mk.gain.value=1;const dst=c.createMediaStreamDestination();
-  src.connect(hp);hp.connect(lp);lp.connect(pres);pres.connect(an);pres.connect(gate);gate.connect(cp);cp.connect(mk);mk.connect(dst);
+  src.connect(hp);hp.connect(lp);lp.connect(pres);pres.connect(an);pres.connect(air);air.connect(gate);gate.connect(cp);cp.connect(mk);mk.connect(dst);
   startBots();return dst.stream;
 }
 function startBots(){
@@ -336,7 +349,7 @@ function startBots(){
     // Echo guard: while the other person is speaking, quiet your outgoing mic unless you clearly talk over them
     if(ran){ran.getFloatTimeDomainData(rbuf);let q=0;for(let i=0;i<rbuf.length;i++)q+=rbuf[i]*rbuf[i];rlvl=rlvl*.6+Math.sqrt(q/rbuf.length)*.4}else rlvl=0;
     const now=performance.now();if(rlvl>.012)holdUntil=now+250;
-    const duck=now<holdUntil&&lvl<rlvl;
+    const duck=!hp&&now<holdUntil&&lvl<rlvl;
     const open=lvl>floor*2.2+.004,g=duck?.03:(open?1:.12);
     gate.gain.setTargetAtTime(g,actx.currentTime,g>=1?.01:(duck?.01:.12));
     if(++n%120===0){
@@ -369,10 +382,36 @@ async function lineBot(){
 function applyBr(){
   try{
     const p=call.peerConnection;
-    p.getSenders().forEach(s=>{if(s.track&&s.track.kind==='audio'){const pa=s.getParameters();if(!pa.encodings||!pa.encodings.length)pa.encodings=[{}];pa.encodings[0].maxBitrate=BR[lvlIdx];s.setParameters(pa).catch(()=>{})}});
+    p.getSenders().forEach(s=>{if(s.track&&s.track.kind==='audio'){const pa=s.getParameters();if(!pa.encodings||!pa.encodings.length)pa.encodings=[{}];pa.encodings[0].maxBitrate=BRs()[lvlIdx];s.setParameters(pa).catch(()=>{})}});
     p.getReceivers().forEach(rc=>{try{rc.jitterBufferTarget=JB[lvlIdx]}catch(e){}});
   }catch(e){}
 }
+const audioC=()=>({echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1,sampleRate:48000,sampleSize:16,latency:.01,voiceIsolation:true,...(S.mic?{deviceId:{ideal:S.mic}}:{})});
+async function fillMic(){
+  try{
+    const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='audioinput'),sel=$('sMic');sel.innerHTML='';
+    const o0=document.createElement('option');o0.value='';o0.textContent='Automatic';sel.append(o0);
+    d.forEach((x,i)=>{const o=document.createElement('option');o.value=x.deviceId;o.textContent=x.label||('Microphone '+(i+1));sel.append(o)});
+    sel.value=S.mic||'';
+  }catch(e){}
+}
+$('sQ').onchange=()=>{S.q=$('sQ').value;sv()};
+$('sMic').onchange=()=>{S.mic=$('sMic').value;sv()};
+$('sHp').onchange=()=>{S.hp=$('sHp').checked;sv()};
+try{navigator.mediaDevices.addEventListener('devicechange',fillMic)}catch(e){}
+// Sound check: plays a tone and records you for 4 seconds, so you can test any headphones or microphone
+$('bTone').onclick=()=>{const c=ctx(),o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(440,c.currentTime);o.frequency.linearRampToValueAtTime(880,c.currentTime+1);g.gain.value=.2;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+1.2);$('scMsg').textContent='Playing a rising tone. Check both ears.'};
+$('bRec').onclick=async()=>{
+  const m=$('scMsg');m.textContent='Recording for 4 seconds. Speak now.';
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:audioC()}),c=ctx(),an2=c.createAnalyser(),b=new Float32Array(1024);
+    c.createMediaStreamSource(st).connect(an2);
+    const mr=new MediaRecorder(st),ch=[];mr.ondataavailable=e=>ch.push(e.data);
+    const iv=setInterval(()=>{an2.getFloatTimeDomainData(b);let q=0;for(let i=0;i<b.length;i++)q+=b[i]*b[i];$('lvl').style.width=Math.min(100,Math.sqrt(q/b.length)*400)+'%'},50);
+    mr.onstop=()=>{clearInterval(iv);st.getTracks().forEach(t=>t.stop());$('lvl').style.width='0';m.textContent='Playing it back…';const a=new Audio(URL.createObjectURL(new Blob(ch,{type:mr.mimeType})));a.onended=()=>{m.textContent='Done. If it sounded clear and natural, your setup is good.'};a.play().catch(()=>{m.textContent='Tap the button again to hear the playback.'})};
+    mr.start();setTimeout(()=>{try{mr.stop()}catch(e){}},4000);
+  }catch(e){m.textContent='Could not use the microphone. Allow access and try again.'}
+};
 // Loud speaker: boosts incoming voice with a safe limiter. The phone itself decides earpiece or speaker routing.
 function setLoud(on){
   const el=$('a');loud=on;
