@@ -244,6 +244,7 @@ function hangup(msg){bye();try{call&&call.close()}catch(e){}endUI(msg)}
 function wire(c){
   c.on('stream',s=>{
     $('a').srcObject=s;$('a').play().catch(()=>{$('bSnd').classList.remove('hide')});
+    try{const c2=ctx(),rs=c2.createMediaStreamSource(s);ran=c2.createAnalyser();ran.fftSize=1024;rs.connect(ran)}catch(e){ran=null}
     clearTimeout(dialT);if(!t0)$('st').textContent='Connecting…';
     const p=c.peerConnection;if(p&&!t0&&(p.iceConnectionState==='connected'||p.iceConnectionState==='completed'))begin();
     clearTimeout(connT);if(!t0)connT=setTimeout(()=>{if(!t0&&call===c)hangup('Could not connect. Your networks may be blocking direct calls. Add a relay in Settings.')},20000);
@@ -309,7 +310,7 @@ $('bOut').onclick=async()=>{
   try{await $('a').setSinkId(d[outI].deviceId);$('bOut').textContent='Output: '+(d[outI].label||'Device '+(outI+1))}catch(e){$('tip').textContent='Could not switch the output.'}
 };
 
-let raw0,gate,pres,an,botT,floor=.01,lvl=0,clarity=true,lvlIdx=0,bad=0,good=0,pl=0,pr=0;
+let raw0,gate,pres,an,botT,floor=.01,lvl=0,clarity=true,lvlIdx=0,bad=0,good=0,pl=0,pr=0,ran=null,rlvl=0,holdUntil=0;
 const BR=[48000,32000,20000],JB=[80,160,260];
 function ctx(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}
 function buildChain(raw){
@@ -318,13 +319,13 @@ function buildChain(raw){
   const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7500;
   pres=c.createBiquadFilter();pres.type='peaking';pres.frequency.value=3000;pres.Q.value=.9;pres.gain.value=3;
   an=c.createAnalyser();an.fftSize=1024;gate=c.createGain();
-  const cp=c.createDynamicsCompressor();cp.threshold.value=-26;cp.knee.value=20;cp.ratio.value=3;cp.attack.value=.005;cp.release.value=.15;
-  const mk=c.createGain();mk.gain.value=1.2;const dst=c.createMediaStreamDestination();
+  const cp=c.createDynamicsCompressor();cp.threshold.value=-20;cp.knee.value=20;cp.ratio.value=2;cp.attack.value=.005;cp.release.value=.15;
+  const mk=c.createGain();mk.gain.value=1;const dst=c.createMediaStreamDestination();
   src.connect(hp);hp.connect(lp);lp.connect(pres);pres.connect(an);pres.connect(gate);gate.connect(cp);cp.connect(mk);mk.connect(dst);
   startBots();return dst.stream;
 }
 function startBots(){
-  const buf=new Float32Array(an.fftSize);let n=0,pk=0;floor=.01;lvl=0;
+  const buf=new Float32Array(an.fftSize),rbuf=new Float32Array(1024);let n=0,pk=0;rlvl=0;floor=.01;lvl=0;
   botT=setInterval(()=>{
     if(!an)return;
     if(document.hidden||!clarity){gate.gain.setTargetAtTime(1,actx.currentTime,.02);return}
@@ -332,8 +333,12 @@ function startBots(){
     for(let i=0;i<buf.length;i++){const v=buf[i];s+=v*v;if(Math.abs(v)>m)m=Math.abs(v)}
     lvl=lvl*.6+Math.sqrt(s/buf.length)*.4;pk=Math.max(pk,m);
     floor=Math.max(1e-4,Math.min(lvl,floor*1.0005+.00002));
-    const open=lvl>floor*2.2+.004;
-    gate.gain.setTargetAtTime(open?1:.35,actx.currentTime,open?.01:.12);
+    // Echo guard: while the other person is speaking, quiet your outgoing mic unless you clearly talk over them
+    if(ran){ran.getFloatTimeDomainData(rbuf);let q=0;for(let i=0;i<rbuf.length;i++)q+=rbuf[i]*rbuf[i];rlvl=rlvl*.6+Math.sqrt(q/rbuf.length)*.4}else rlvl=0;
+    const now=performance.now();if(rlvl>.012)holdUntil=now+250;
+    const duck=now<holdUntil&&lvl<rlvl;
+    const open=lvl>floor*2.2+.004,g=duck?.03:(open?1:.12);
+    gate.gain.setTargetAtTime(g,actx.currentTime,g>=1?.01:(duck?.01:.12));
     if(++n%120===0){
       let t='';
       if(floor>.03)t='Noisy place. Moving somewhere quieter will help.';
@@ -343,7 +348,7 @@ function startBots(){
     }
   },25);
 }
-function stopBots(){clearInterval(botT);botT=null;an=null;gate=null;pres=null}
+function stopBots(){clearInterval(botT);botT=null;an=null;gate=null;pres=null;ran=null;rlvl=0}
 $('bClr').onclick=()=>{clarity=!clarity;$('bClr').textContent='Clarity bot: '+(clarity?'On':'Off');if(pres)pres.gain.value=clarity?3:0};
 async function lineBot(){
   try{
@@ -373,14 +378,14 @@ function setLoud(on){
   const el=$('a');loud=on;
   try{
     if(on&&el.srcObject){
-      const c=ctx();lsrc=c.createMediaStreamSource(el.srcObject);lgain=c.createGain();lgain.gain.value=2.4;
+      const c=ctx();lsrc=c.createMediaStreamSource(el.srcObject);lgain=c.createGain();lgain.gain.value=1.8;
       lcomp=c.createDynamicsCompressor();lcomp.threshold.value=-18;lcomp.ratio.value=6;
       lsrc.connect(lgain);lgain.connect(lcomp);lcomp.connect(c.destination);el.muted=true;
     }else{
       [lsrc,lgain,lcomp].forEach(n=>{try{n&&n.disconnect()}catch(e){}});lsrc=lgain=lcomp=null;el.muted=false;loud=false;
     }
   }catch(e){loud=false;el.muted=false}
-  $('bLoud').textContent='Loud speaker: '+(loud?'On':'Off');
+  $('bLoud').textContent='Loud speaker: '+(loud?'On (may echo)':'Off');
 }
 $('bLoud').onclick=()=>setLoud(!loud);
 // Install: always the first card until the app is installed
