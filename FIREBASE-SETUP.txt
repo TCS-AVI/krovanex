@@ -1,0 +1,22 @@
+LOCKING CODES (so nobody else can take a code once it is claimed)
+Free. Takes about 5 minutes. Without this, codes still stay the same on each phone,
+but they are not reserved, so someone else could claim the same code first.
+
+1. Go to console.firebase.google.com and open a project (or create one).
+2. Build > Firestore Database > Create database. Choose any location. Start in production mode.
+3. Open the Rules tab. Paste the contents of firestore.rules (if the project already has rules,
+   add only the "match /codes/{code}" block inside your existing rules). Click Publish.
+4. Project settings (gear icon) > General > Your apps > add a Web app (</>). Copy two values:
+   apiKey and projectId.
+5. Open index.html and find this line near the top of the script:
+      const FB={apiKey:'',projectId:''};
+   Put your values between the quotes, save, and upload index.html to GitHub again.
+6. (Recommended) In Google Cloud Console > APIs & Services > Credentials, open the browser key and
+   restrict it to your site address (HTTP referrers), e.g. yourname.github.io/*
+
+How it works
+- Claiming a code creates a record that can be created only once, so a taken code is refused.
+- Each code has a secret recovery key shown once. Only someone with the code AND key can restore it.
+- Codes cannot be deleted or released. Changing your code leaves the old one reserved.
+- Anyone can try to claim codes, so a determined person could grab many. Free limits are generous
+  for a small group.

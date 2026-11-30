@@ -23,7 +23,7 @@ input.big{font:600 28px ui-monospace,Menlo,monospace;text-align:center;letter-sp
 .lbl{font-size:13px;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:.04em}
 .hide{display:none}.pill{display:inline-block;padding:4px 12px;border-radius:99px;border:1px solid var(--bd);font-size:13px;color:var(--mut)}
 #tm{font-size:40px;font-variant-numeric:tabular-nums;margin:6px 0}#st,#rn{font-size:22px;font-weight:700}
-#tip{min-height:22px;font-size:14px;color:var(--mut);text-align:center;margin:8px 0}#note,#rMsg{color:var(--bad);min-height:20px;font-size:14px}
+#diag{color:var(--bad);font-size:14px;text-align:center}#tip{min-height:22px;font-size:14px;color:var(--mut);text-align:center;margin:8px 0}#note,#rMsg{color:var(--bad);min-height:20px;font-size:14px}
 .item{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)}
 .m{flex:1;min-width:140px}.m small{display:block;color:var(--mut)}
 .tg{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0}.tg small{display:block;color:var(--mut)}.tg input{width:22px;height:22px}
@@ -33,27 +33,34 @@ nav button{flex:1;background:transparent;color:var(--mut);border-radius:0;margin
 <h1>Krovanex</h1><p id="net">Starting…</p>
 
 <section id="home">
- <div class="card"><div class="lbl">Your number</div><div class="num" id="me">········</div>
-  <button class="alt" id="bShare">Share my number</button></div>
- <div class="card"><div class="lbl">Call a number</div>
-  <input class="big" id="to" type="tel" inputmode="numeric" maxlength="9" placeholder="0000 0000" autocomplete="off">
+ <div class="card hide" id="after"><div class="lbl">Save this contact?</div><p style="margin:6px 0" id="afterT"></p>
+  <input type="text" id="aN" maxlength="30" placeholder="Name"><button id="aSave">Save contact</button><button class="alt" id="aSkip">Not now</button></div>
+ <div class="card" id="inst"><div class="lbl">Install app</div><p style="margin:6px 0">Add Krovanex to your home screen to open it like a normal app.</p>
+  <button id="bInst">Install / Add to Home Screen</button><div id="instHelp" class="hide" style="font-size:14px;text-align:left;white-space:pre-line"></div></div>
+ <div class="card"><div class="lbl">Your code</div><div class="num" id="me">········</div>
+  <button class="alt" id="bShare">Share my code</button></div>
+ <div class="card"><div class="lbl">Call a code</div>
+  <input class="big" id="to" type="text" maxlength="16" placeholder="friend's code" autocomplete="off" autocapitalize="none" spellcheck="false">
   <button id="bCall">Call</button><div id="note"></div></div>
- <button class="alt hide" id="bInst">Install app</button><p id="ios" class="hide" style="font-size:13px">To install on iPhone: tap Share, then Add to Home Screen.</p><p style="font-size:13px">Keep the app open to receive calls.</p>
+ <p style="font-size:13px">Keep the app open to receive calls.</p>
 </section>
 
 <section id="hist" class="hide"><h2>Recent calls</h2><div class="card l" id="hl"></div></section>
 
 <section id="cons" class="hide"><h2>Contacts</h2>
- <div class="card l"><input type="text" id="cN" maxlength="30" placeholder="Name"><input type="tel" id="cP" inputmode="numeric" maxlength="9" placeholder="8-digit number">
+ <div class="card l"><input type="text" id="cN" maxlength="30" placeholder="Name"><input type="text" id="cP" maxlength="16" autocapitalize="none" placeholder="Their code">
   <button id="bSave">Save contact</button><div id="cMsg" style="color:var(--bad);font-size:14px"></div></div>
  <div class="card l" id="cl"></div></section>
 
-<section id="sett" class="hide"><h2>Privacy</h2>
+<section id="sett" class="hide"><h2>Your code</h2>
+ <div class="card l"><div class="num" style="font-size:24px" id="sCode"></div><p style="font-size:13px;margin:4px 0" id="sRes"></p>
+  <button class="alt" id="bKey">Show recovery key</button><div id="sKey" class="hide" style="word-break:break-all;font:14px ui-monospace,Menlo,monospace;margin:6px 0"></div>
+  <button class="alt" id="bNew">Change my code</button></div>
+ <h2>Privacy</h2>
  <div class="card l">
   <label class="tg"><span>Do not disturb<small>Reject every incoming call</small></span><input type="checkbox" id="sDnd"></label>
   <label class="tg"><span>Contacts only<small>Only saved contacts can ring you</small></span><input type="checkbox" id="sOnly"></label>
-  <button class="alt" id="bNew">Get a new number</button>
-  <p style="font-size:13px;margin:4px 0">Numbers are not verified. Share yours only with people you trust.</p><p style="font-size:13px;margin:4px 0">Krovanex uses your microphone only during a call. Nothing is recorded, and contacts and history stay on this phone.</p></div>
+  <p style="font-size:13px;margin:4px 0">Codes are not verified. Share yours only with people you trust.</p><p style="font-size:13px;margin:4px 0">Krovanex uses your microphone only during a call. Nothing is recorded, and contacts and history stay on this phone.</p></div>
  <h2>Blocked</h2><div class="card l" id="bl"></div>
  <h2>Relay server (optional)</h2>
  <div class="card l"><p style="font-size:13px;margin-top:0">Helps calls connect on strict networks. Paste a TURN server from any provider's free plan.</p>
@@ -61,11 +68,27 @@ nav button{flex:1;background:transparent;color:var(--mut);border-radius:0;margin
   <button id="bRel">Save relay</button><div id="rMsg"></div></div>
 </section>
 
+<section id="claim" class="hide">
+ <div class="card"><div class="lbl">Choose your code</div>
+  <p style="margin:6px 0">Pick a code your friends will call. 4 to 16 letters or numbers. Once you claim it, it is yours and never changes.</p>
+  <input class="big" id="cc" type="text" maxlength="16" placeholder="e.g. raj2026" autocomplete="off" autocapitalize="none" spellcheck="false">
+  <button id="bClaim">Claim this code</button><div id="cmsg" style="color:var(--bad);font-size:14px;min-height:20px"></div></div>
+ <div class="card l"><div class="lbl">Already have a code?</div>
+  <p style="font-size:14px;margin:4px 0">Enter your code and its recovery key to use it on this phone.</p>
+  <input type="text" id="rc" maxlength="16" autocapitalize="none" placeholder="Your code"><input type="text" id="rk" autocapitalize="none" placeholder="Recovery key">
+  <button class="alt" id="bRestore">Restore my code</button><div id="rmsg2" style="color:var(--bad);font-size:14px;min-height:20px"></div></div>
+ <button class="alt hide" id="bClaimCancel">Cancel</button></section>
+
+<section id="keys" class="hide"><div class="card"><div class="lbl">Your code is yours</div><div class="num" id="kc"></div>
+ <p>Save this recovery key somewhere safe. You need it to use your code on a new phone or after reinstalling.</p>
+ <div id="kk" style="font:700 18px ui-monospace,Menlo,monospace;word-break:break-all"></div><p id="knote" style="font-size:13px"></p>
+ <button class="alt" id="bKcopy">Copy recovery key</button><button id="bKdone">Continue</button></div></section>
+
 <section id="ring" class="hide"><div class="card"><div class="lbl">Incoming call</div><div id="rn">…</div><div id="rs" style="color:var(--mut)"></div></div>
  <button id="bAcc">Answer</button><button id="bDec" class="end">Decline</button></section>
 
 <section id="call" class="hide"><div class="card"><div id="st">Calling…</div><div id="tm">00:00</div><span class="pill" id="q">connecting…</span></div>
- <div id="tip"></div><button id="bClr" class="alt">Clarity bot: On</button><button id="bOut" class="alt">Audio output</button><button id="bMute" class="alt">Mute</button><button id="bEnd" class="end">End call</button></section>
+ <div id="tip"></div><div id="diag"></div><button id="bSnd" class="hide">Tap to turn sound on</button><button id="bLoud" class="alt">Loud speaker: Off</button><button id="bClr" class="alt">Clarity bot: On</button><button id="bOut" class="alt">Audio output</button><button id="bMute" class="alt">Mute</button><button id="bEnd" class="end">End call</button></section>
 
 <audio id="a" autoplay playsinline></audio>
 </main>
@@ -73,22 +96,40 @@ nav button{flex:1;background:transparent;color:var(--mut);border-radius:0;margin
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+// Paste your Firebase details here to lock codes (see FIREBASE-SETUP.txt). Leave empty to run without reservation.
+const FB={apiKey:'',projectId:''};
+const OK=/^[a-z0-9]{4,16}$/;
+const fb=()=>!!(FB.apiKey&&FB.projectId);
+const DOC=c=>'https://firestore.googleapis.com/v1/projects/'+FB.projectId+'/databases/(default)/documents/codes'+(c?'/'+c:'');
+const rnd=n=>{const a=new Uint8Array(n),al='abcdefghjkmnpqrstuvwxyz23456789';crypto.getRandomValues(a);return Array.from(a,x=>al[x%al.length]).join('')};
+const body=k=>JSON.stringify({fields:{k:{stringValue:k},t:{integerValue:String(Date.now())}}});
+async function claim(code,key){
+  if(!fb())return'ok';
+  try{const r=await fetch(DOC()+'?documentId='+code+'&key='+FB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:body(key)});
+    if(r.ok)return'ok';if(r.status===409)return'taken';if(r.status===403)return'denied';return'err'}catch(e){return'net'}
+}
+async function verify(code,key){
+  if(!fb())return'ok';
+  try{const r=await fetch(DOC(code)+'?updateMask.fieldPaths=k&updateMask.fieldPaths=t&currentDocument.exists=true&key='+FB.apiKey,{method:'PATCH',headers:{'Content-Type':'application/json'},body:body(key)});
+    if(r.ok)return'ok';if(r.status===403||r.status===404||r.status===400)return'wrong';return'err'}catch(e){return'net'}
+}
 const tune=s=>s.replace(/(a=fmtp:\d+ [^\r\n]*useinbandfec=1)/g,'$1;maxaveragebitrate=48000;stereo=0;usedtx=0');
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const J=(k,d)=>{try{const v=JSON.parse(ls.get(k));return v==null?d:v}catch(e){return d}};
 let con=J('fc_con',{}),hist=J('fc_hist',[]),blk=J('fc_blk',[]),S=Object.assign({dnd:false,only:false,turn:{u:'',n:'',c:''}},J('fc_set',{}));
 const sv=()=>{ls.set('fc_con',JSON.stringify(con));ls.set('fc_hist',JSON.stringify(hist));ls.set('fc_blk',JSON.stringify(blk));ls.set('fc_set',JSON.stringify(S))};
 let peer,stream,call,t0,tick,stats,wl,actx,ringT,dialT,mine,cur,idTry=0,outI=-1;
-const fmt=n=>String(n).replace(/(\d{4})(\d{4})/,'$1 $2');
+const fmt=n=>String(n);
 const nm=n=>con[n]||fmt(n);
 const mm=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-function newId(){const a=new Uint32Array(1);crypto.getRandomValues(a);mine=String(10000000+a[0]%90000000);ls.set('fc_id',mine);return mine}
-function ice(){const l=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}];if(S.turn&&S.turn.u)l.push({urls:S.turn.u.split(',').map(x=>x.trim()),username:S.turn.n,credential:S.turn.c});return l}
+let lastN=null,afterN=null,initT,loud=false,lsrc,lgain,lcomp,dip,connT,discT,rb=0,zero=0;
+function ice(){const l=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
+  if(S.turn&&S.turn.u)l.push({urls:S.turn.u.split(',').map(x=>x.trim()),username:S.turn.n,credential:S.turn.c});
+  l.push({urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443'],username:'openrelayproject',credential:'openrelayproject'});return l}
 
-const TABS=['home','hist','cons','sett'];
 function show(id){
-  ['home','hist','cons','sett','ring','call'].forEach(s=>$(s).classList.toggle('hide',s!==id));
-  $('tabs').classList.toggle('hide',id==='ring'||id==='call');
+  ['home','hist','cons','sett','ring','call','claim','keys'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+  $('tabs').classList.toggle('hide',['ring','call','claim','keys'].includes(id));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
   if(id==='hist')rH();if(id==='cons')rC();if(id==='sett')rS();
 }
@@ -110,7 +151,7 @@ function rH(){
   const el=$('hl');if(!hist.length)return empty(el,'No calls yet.');el.innerHTML='';
   hist.forEach(h=>{
     const bs=[['Call',()=>dial(h.n)]];
-    if(!con[h.n])bs.push(['Save',()=>{show('cons');$('cP').value=fmt(h.n);$('cN').focus()},'alt']);
+    if(!con[h.n])bs.push(['Save',()=>{show('cons');$('cP').value=h.n;$('cN').focus()},'alt']);
     bs.push(blk.includes(h.n)?['Unblock',()=>unblockN(h.n),'alt']:['Block',()=>blockN(h.n),'alt']);
     el.append(row(nm(h.n),LBL[h.k]+' · '+new Date(h.t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+(h.d?' · '+mm(h.d):''),bs));
   });
@@ -122,11 +163,12 @@ function rC(){
   k.forEach(n=>el.append(row(con[n],fmt(n)+(blk.includes(n)?' · blocked':''),[['Call',()=>dial(n)],['Delete',()=>{delete con[n];sv();rC()},'alt']])));
 }
 $('bSave').onclick=()=>{
-  const n=$('cP').value.replace(/\D/g,''),name=$('cN').value.trim();
-  if(!name||n.length!==8){$('cMsg').textContent='Enter a name and an 8-digit number.';return}
+  const n=$('cP').value.trim().toLowerCase(),name=$('cN').value.trim();
+  if(!name||!OK.test(n)){$('cMsg').textContent='Enter a name and a valid code.';return}
   $('cMsg').textContent='';con[n]=name.slice(0,30);sv();$('cN').value='';$('cP').value='';rC();
 };
 function rS(){
+  $('sCode').textContent=mine||'';$('sRes').textContent=fb()?'Reserved. No one else can take this code.':'Reservation is off. Set up Firebase to lock your code (see FIREBASE-SETUP.txt).';$('sKey').textContent=ls.get('fc_key')||'';$('sKey').classList.add('hide');$('bKey').textContent='Show recovery key';
   $('sDnd').checked=!!S.dnd;$('sOnly').checked=!!S.only;
   $('rU').value=S.turn.u||'';$('rN').value=S.turn.n||'';$('rC').value=S.turn.c||'';
   const el=$('bl');if(!blk.length)return empty(el,'Nobody is blocked.');el.innerHTML='';
@@ -134,7 +176,31 @@ function rS(){
 }
 $('sDnd').onchange=()=>{S.dnd=$('sDnd').checked;sv()};
 $('sOnly').onchange=()=>{S.only=$('sOnly').checked;sv()};
-$('bNew').onclick=()=>{if(!confirm('Get a new number? Your old number will stop working.'))return;try{peer.destroy()}catch(e){}newId();idTry=0;init()};
+$('bKey').onclick=()=>{const h=$('sKey').classList.toggle('hide');$('bKey').textContent=h?'Show recovery key':'Hide recovery key'};
+$('bNew').onclick=()=>{$('cc').value='';$('cmsg').textContent='';$('bClaimCancel').classList.remove('hide');show('claim')};
+$('bClaimCancel').onclick=()=>show('sett');
+function useCode(code,key,fresh){
+  ls.set('fc_code',code);ls.set('fc_key',key);mine=code;
+  try{peer&&peer.destroy()}catch(e){}clearTimeout(initT);init();
+  if(fresh){$('kc').textContent=code;$('kk').textContent=key;$('knote').textContent=fb()?'This code is now reserved for you.':'Reservation is off, so someone else could still take this code. See FIREBASE-SETUP.txt.';show('keys')}else show('home');
+}
+$('bClaim').onclick=async()=>{
+  const c=$('cc').value.trim().toLowerCase(),m=$('cmsg');m.textContent='';
+  if(!OK.test(c)){m.textContent='Use 4 to 16 letters or numbers, no spaces.';return}
+  m.style.color='var(--mut)';m.textContent='Checking…';
+  const key=rnd(20),r=await claim(c,key);m.style.color='';
+  if(r==='ok')return useCode(c,key,true);
+  m.textContent=r==='taken'?'That code is already taken. Try another.':r==='net'?'No internet connection. Try again.':r==='denied'?'The code service is not set up correctly.':'Could not claim it. Try again.';
+};
+$('bRestore').onclick=async()=>{
+  const c=$('rc').value.trim().toLowerCase(),k=$('rk').value.trim(),m=$('rmsg2');m.textContent='';
+  if(!OK.test(c)||!k){m.textContent='Enter your code and recovery key.';return}
+  const r=await verify(c,k);
+  if(r==='ok')return useCode(c,k,false);
+  m.textContent=r==='net'?'No internet connection. Try again.':r==='wrong'?'That code and key do not match.':'Could not check it. Try again.';
+};
+$('bKcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('kk').textContent);$('bKcopy').textContent='Copied'}catch(e){}};
+$('bKdone').onclick=()=>show('home');
 $('bRel').onclick=()=>{
   const u=$('rU').value.trim();
   if(u&&!u.split(',').every(x=>/^turns?:/i.test(x.trim()))){$('rMsg').textContent='The address must start with turn: or turns:';return}
@@ -144,13 +210,16 @@ $('bRel').onclick=()=>{
 };
 
 function init(){
-  const i=ls.get('fc_id');mine=(i&&/^\d{8}$/.test(i))?i:newId();
+  if(!mine)return;
   peer=new Peer('fc'+mine,{debug:0,config:{iceServers:ice(),iceCandidatePoolSize:4}});
-  peer.on('open',()=>{idTry=0;$('me').textContent=fmt(mine);$('net').textContent='Online and ready for calls'});
+  // Hang-up signal: the other side sends LEAVE through the broker when it ends, declines or cancels
+  const sk=peer.socket||peer._socket;
+  if(sk&&sk.on)sk.on('message',m=>{if(m&&m.type==='LEAVE'&&call&&m.src===call.peer)endUI(t0?'Call ended':(cur&&cur.k==='in'?'Missed call':'Call declined'))});
+  peer.on('open',()=>{idTry=0;$('me').textContent=mine;$('net').textContent='Online and ready for calls'});
   peer.on('disconnected',()=>{$('net').textContent='Reconnecting…';setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
   peer.on('error',e=>{
-    if(e.type==='unavailable-id'){try{peer.destroy()}catch(x){}if(++idTry>3)newId();setTimeout(init,2500)}
-    else if(e.type==='peer-unavailable')endUI('That number is not online right now.');
+    if(e.type==='unavailable-id'){$('net').textContent='Your code is still connected from an earlier session. Reconnecting…';try{peer.destroy()}catch(x){}clearTimeout(initT);initT=setTimeout(init,4000)}
+    else if(e.type==='peer-unavailable')endUI('That code is not online right now.');
     else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){$('net').textContent='Offline. Retrying…';setTimeout(()=>{try{peer.reconnect()}catch(x){}},3000)}
   });
   peer.on('call',c=>{
@@ -158,34 +227,51 @@ function init(){
     if(call){addH(n,'miss');c.close();return}
     if(S.dnd||blk.includes(n)||(S.only&&!con[n])){addH(n,'blocked');c.close();return}
     call=c;cur={n,k:'in',t:Date.now()};$('rn').textContent=nm(n);$('rs').textContent=con[n]?fmt(n):'';show('ring');startRing();
-    c.on('close',()=>{if(!$('ring').classList.contains('hide'))endUI('Missed call')});
+    c.on('close',()=>{if(call===c&&!$('ring').classList.contains('hide'))endUI('Missed call')});
   });
 }
 function startRing(){
   try{const c=ctx();const beep=()=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=440;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.6)};beep();ringT=setInterval(()=>{beep();navigator.vibrate&&navigator.vibrate([400,200,400])},2500)}catch(e){}
 }
 function stopRing(){clearInterval(ringT);ringT=null}
-async function mic(){raw0=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});stream=buildChain(raw0)}
+async function mic(){
+  raw0=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+  const c=ctx();try{await Promise.race([c.resume(),new Promise(r=>setTimeout(r,1000))])}catch(e){}
+  stream=c.state==='running'?buildChain(raw0):raw0;
+}
+function bye(){try{const id=call&&call.peer,sk=peer&&(peer.socket||peer._socket);if(id&&sk&&sk.send)sk.send({type:'LEAVE',dst:id})}catch(e){}}
+function hangup(msg){bye();try{call&&call.close()}catch(e){}endUI(msg)}
 function wire(c){
-  c.on('stream',s=>{$('a').srcObject=s;$('a').play().catch(()=>{});clearTimeout(dialT);if(!t0)begin()});
-  c.on('close',()=>endUI());c.on('error',()=>endUI('Call failed'));
-  const w=()=>{const p=c.peerConnection;if(!p)return setTimeout(w,300);p.oniceconnectionstatechange=()=>{const s=p.iceConnectionState;if(s==='disconnected')$('st').textContent='Reconnecting…';else if(s==='connected'||s==='completed')$('st').textContent='Connected';else if(s==='failed')endUI('Connection lost')}};w();
+  c.on('stream',s=>{
+    $('a').srcObject=s;$('a').play().catch(()=>{$('bSnd').classList.remove('hide')});
+    clearTimeout(dialT);if(!t0)$('st').textContent='Connecting…';
+    const p=c.peerConnection;if(p&&!t0&&(p.iceConnectionState==='connected'||p.iceConnectionState==='completed'))begin();
+    clearTimeout(connT);if(!t0)connT=setTimeout(()=>{if(!t0&&call===c)hangup('Could not connect. Your networks may be blocking direct calls. Add a relay in Settings.')},20000);
+  });
+  c.on('close',()=>{if(call===c)endUI()});c.on('error',()=>{if(call===c)endUI('Call failed')});
+  const w=()=>{const p=c.peerConnection;if(!p)return setTimeout(w,300);
+    p.oniceconnectionstatechange=()=>{const s=p.iceConnectionState;
+      if(s==='connected'||s==='completed'){clearTimeout(discT);if(!t0)begin();else $('st').textContent='Connected'}
+      else if(s==='disconnected'){if(t0)$('st').textContent='Reconnecting…';clearTimeout(discT);discT=setTimeout(()=>{if(call===c)endUI('Connection lost')},12000)}
+      else if(s==='failed'){if(call===c)endUI('Connection lost')}
+    }};w();
 }
 function begin(){
-  t0=Date.now();$('st').textContent='Connected';lvlIdx=0;pl=pr=0;applyBr();initOut();
+  t0=Date.now();clearTimeout(connT);clearTimeout(discT);$('st').textContent='Connected';lvlIdx=0;pl=pr=0;rb=0;zero=0;applyBr();initOut();
   tick=setInterval(()=>{$('tm').textContent=mm(Math.floor((Date.now()-t0)/1000))},500);
   stats=setInterval(lineBot,2000);
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>wl=l).catch(()=>{})}catch(e){}
 }
 async function dial(v){
-  ctx();show('home');const n=String(v).replace(/\D/g,'');$('note').textContent='';
-  if(n.length!==8){$('note').textContent='Enter an 8-digit number.';return}
-  if(n===mine){$('note').textContent='That is your own number.';return}
-  if(blk.includes(n)){$('note').textContent='That number is blocked. Unblock it in Settings.';return}
+  ctx();show('home');$('after').classList.add('hide');const n=String(v).trim().toLowerCase();$('note').textContent='';
+  if(!OK.test(n)){$('note').textContent='Enter a valid code (4 to 16 letters or numbers).';return}
+  if(n===mine){$('note').textContent='That is your own code.';return}
+  if(blk.includes(n)){$('note').textContent='That code is blocked. Unblock it in Settings.';return}
+  if(!peer||!peer.open){$('note').textContent='Not connected yet. Wait a moment and try again.';return}
   try{await mic()}catch(e){$('note').textContent='Microphone blocked. Allow mic access.';return}
   call=peer.call('fc'+n,stream,{sdpTransform:tune});if(!call){endUI('Could not start the call.');return}
   cur={n,k:'out',t:Date.now()};$('st').textContent='Calling '+nm(n)+'…';$('q').textContent='ringing…';show('call');wire(call);
-  dialT=setTimeout(()=>endUI('No answer'),45000);
+  dialT=setTimeout(()=>hangup('No answer'),45000);
 }
 $('bCall').onclick=()=>dial($('to').value);
 $('bAcc').onclick=async()=>{
@@ -193,22 +279,26 @@ $('bAcc').onclick=async()=>{
   try{await mic()}catch(e){endUI('Microphone blocked. Allow mic access.');return}
   $('st').textContent='Connecting…';$('q').textContent='connecting…';show('call');call.answer(stream,{sdpTransform:tune});wire(call);
 };
-$('bDec').onclick=()=>{if(cur)cur.k='dec';try{call.close()}catch(e){}endUI()};
-$('bEnd').onclick=()=>{try{call&&call.close()}catch(e){}endUI()};
+$('bDec').onclick=()=>{if(cur)cur.k='dec';hangup()};
+$('bEnd').onclick=()=>hangup();
+$('bSnd').onclick=()=>{$('a').play().then(()=>$('bSnd').classList.add('hide')).catch(()=>{})};
 $('bMute').onclick=()=>{const t=stream&&stream.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$('bMute').textContent=t.enabled?'Mute':'Unmute'};
 function finishLog(){
-  if(!cur)return;const d=t0?Math.round((Date.now()-t0)/1000):0;let k=cur.k;
+  if(!cur)return;const d=t0?Math.round((Date.now()-t0)/1000):0;let k=cur.k;lastN=(t0&&!con[cur.n])?cur.n:null;
   if(k==='in'&&!t0)k='miss';if(k==='out'&&!t0)k='noans';
   addH(cur.n,k,d,cur.t);cur=null;
 }
 function endUI(msg){
-  finishLog();stopRing();clearTimeout(dialT);clearInterval(tick);clearInterval(stats);t0=null;
+  if(loud)setLoud(false);clearTimeout(connT);clearTimeout(discT);rb=0;zero=0;$('bSnd').classList.add('hide');$('diag').textContent='';finishLog();stopRing();clearTimeout(dialT);clearInterval(tick);clearInterval(stats);t0=null;
   try{wl&&wl.release()}catch(e){}try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}
   stream=null;call=null;stopBots();lvlIdx=0;pl=pr=0;try{raw0&&raw0.getTracks().forEach(t=>t.stop())}catch(e){}raw0=null;
   $('tip').textContent='';clarity=true;$('bClr').textContent='Clarity bot: On';$('bMute').textContent='Mute';$('tm').textContent='00:00';
   show('home');$('note').textContent=msg||'';
+  if(lastN){afterN=lastN;lastN=null;$('afterT').textContent='Call with '+afterN+' ended. Save this code as a contact so you can call again quickly.';$('aN').value='';$('after').classList.remove('hide')}
 }
-$('bShare').onclick=async()=>{const t='Call me free on Krovanex. My number: '+fmt(mine)+' '+location.href;try{if(navigator.share){await navigator.share({text:t});return}}catch(e){}try{await navigator.clipboard.writeText(t)}catch(e){}};
+$('aSave').onclick=()=>{const nm2=$('aN').value.trim();if(!nm2||!afterN){$('aN').focus();return}con[afterN]=nm2.slice(0,30);sv();$('after').classList.add('hide');afterN=null};
+$('aSkip').onclick=()=>{$('after').classList.add('hide');afterN=null};
+$('bShare').onclick=async()=>{const t='Call me free on Krovanex. My code: '+mine+' '+location.href;try{if(navigator.share){await navigator.share({text:t});return}}catch(e){}try{await navigator.clipboard.writeText(t)}catch(e){}};
 
 // Audio output: choose speaker, earpiece or Bluetooth where the browser allows it
 async function outs(){if(!$('a').setSinkId)return[];try{return(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='audiooutput')}catch(e){return[]}}
@@ -257,13 +347,13 @@ function stopBots(){clearInterval(botT);botT=null;an=null;gate=null;pres=null}
 $('bClr').onclick=()=>{clarity=!clarity;$('bClr').textContent='Clarity bot: '+(clarity?'On':'Off');if(pres)pres.gain.value=clarity?3:0};
 async function lineBot(){
   try{
-    const r=await call.peerConnection.getStats();let rtt=null,l=0,n=0,fl=0;
+    const r=await call.peerConnection.getStats();let rtt=null,l=0,n=0,fl=0,by=0;
     r.forEach(x=>{
       if(x.type==='candidate-pair'&&x.nominated&&x.currentRoundTripTime!=null)rtt=x.currentRoundTripTime*1000;
-      if(x.type==='inbound-rtp'&&x.kind==='audio'){l=x.packetsLost||0;n=x.packetsReceived||0}
+      if(x.type==='inbound-rtp'&&x.kind==='audio'){l=x.packetsLost||0;n=x.packetsReceived||0;by=x.bytesReceived||0}
       if(x.type==='remote-inbound-rtp'&&x.kind==='audio'&&x.fractionLost!=null)fl=x.fractionLost;
     });
-    const dl=l-pl,dn=n-pr;pl=l;pr=n;const loss=(dn+dl)>0?dl/(dn+dl):0;
+    const dl=l-pl,dn=n-pr;pl=l;pr=n;if(by-rb>0)zero=0;else zero++;rb=by;$('diag').textContent=zero>=3?'No audio is arriving from the other side. Check their connection, or add a relay in Settings.':'';const loss=(dn+dl)>0?dl/(dn+dl):0;
     const poor=loss>.05||fl>.05||(rtt!=null&&rtt>500),fine=loss<.02&&fl<.02&&(rtt==null||rtt<250);
     if(poor){bad++;good=0}else if(fine){good++;bad=0}else{bad=0;good=0}
     if(bad>=2&&lvlIdx<2){lvlIdx++;applyBr();bad=0}
@@ -278,11 +368,42 @@ function applyBr(){
     p.getReceivers().forEach(rc=>{try{rc.jitterBufferTarget=JB[lvlIdx]}catch(e){}});
   }catch(e){}
 }
-let dip;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('bInst').classList.remove('hide')});
-$('bInst').onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(e){}dip=null;$('bInst').classList.add('hide')};
-window.addEventListener('appinstalled',()=>$('bInst').classList.add('hide'));
-if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone)$('ios').classList.remove('hide');
+// Loud speaker: boosts incoming voice with a safe limiter. The phone itself decides earpiece or speaker routing.
+function setLoud(on){
+  const el=$('a');loud=on;
+  try{
+    if(on&&el.srcObject){
+      const c=ctx();lsrc=c.createMediaStreamSource(el.srcObject);lgain=c.createGain();lgain.gain.value=2.4;
+      lcomp=c.createDynamicsCompressor();lcomp.threshold.value=-18;lcomp.ratio.value=6;
+      lsrc.connect(lgain);lgain.connect(lcomp);lcomp.connect(c.destination);el.muted=true;
+    }else{
+      [lsrc,lgain,lcomp].forEach(n=>{try{n&&n.disconnect()}catch(e){}});lsrc=lgain=lcomp=null;el.muted=false;loud=false;
+    }
+  }catch(e){loud=false;el.muted=false}
+  $('bLoud').textContent='Loud speaker: '+(loud?'On':'Off');
+}
+$('bLoud').onclick=()=>setLoud(!loud);
+// Install: always the first card until the app is installed
+const isApp=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+if(isApp)$('inst').classList.add('hide');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
+window.addEventListener('appinstalled',()=>$('inst').classList.add('hide'));
+$('bInst').onclick=async()=>{
+  if(dip){dip.prompt();try{await dip.userChoice}catch(e){}dip=null;return}
+  const ua=navigator.userAgent;let t;
+  if(/iphone|ipad/i.test(ua))t='1. Tap the Share button in Safari (square with an arrow).\n2. Scroll down and tap "Add to Home Screen".\n3. Tap Add.';
+  else if(/android/i.test(ua))t='1. Open this page in Chrome, not inside WhatsApp or another app.\n2. Tap the ⋮ menu at the top right.\n3. Tap "Install app" or "Add to Home screen".';
+  else t='In Chrome or Edge, click the install icon at the right end of the address bar, or open the ⋮ menu and choose Install.';
+  $('instHelp').textContent=t;$('instHelp').classList.remove('hide');
+};
+// Keep the code connected: release it when the page closes, reconnect when the app comes back
+window.addEventListener('pagehide',()=>{if(!call){try{peer&&peer.destroy()}catch(e){}}});
+window.addEventListener('pageshow',e=>{if(e.persisted&&mine&&(!peer||peer.destroyed))init()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!mine)return;if(!peer||peer.destroyed)init();else if(peer.disconnected){try{peer.reconnect()}catch(e){}}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-init();
+(function boot(){
+  const c=ls.get('fc_code');
+  if(c&&OK.test(c)){mine=c;init();show('home')}
+  else{const old=ls.get('fc_id');if(old)$('cc').value=old;show('claim')}
+})();
 </script></body></html>
